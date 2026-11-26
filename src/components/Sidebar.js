@@ -8,7 +8,7 @@ import {
   FaMoneyBill, FaChartBar, FaUsers, FaCogs,
   FaDatabase, FaFileAlt, FaExchangeAlt, FaTag, FaLock, FaWrench,
   FaUserShield, FaShieldAlt, FaGlassMartiniAlt, FaFire, FaDollarSign, FaPrint, FaBarcode, FaBan, FaPercent,
-  FaChartLine, FaTachometerAlt
+  FaChartLine, FaTachometerAlt, FaGift
 } from "react-icons/fa";
 import { FaMoneyBillWave } from "react-icons/fa";
 import { BsTerminal } from "react-icons/bs";
@@ -244,6 +244,9 @@ function Sidebar({ open, setOpen }) {
             </NavLink>
             <NavLink className={({ isActive }) => `sid-menu ${isActive ? 'active' : ''}`} to="/RewardPoints">
               <FaChartBar className="sid-icon" /> Rewardpoints
+            </NavLink>
+            <NavLink className={({ isActive }) => `sid-menu ${isActive ? 'active' : ''}`} to="/PromotionMaster">
+              <FaGift className="sid-icon" /> Promotion Master
             </NavLink>
           </div>
         )}

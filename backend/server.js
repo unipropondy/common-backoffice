@@ -46,6 +46,9 @@ const uploadWithDb = (multerMiddleware) => (req, res, next) => {
   });
 };
 
+const promotionMasterRoutes = require("./routes/promotionMasterRoutes");
+app.use("/api/promotionmaster", promotionMasterRoutes);
+
 const inventoryRoutes = require("./routes/inventory");
 
 app.use("/inventory", inventoryRoutes);

@@ -52,6 +52,7 @@ import DishGroupMigration from "./pages/DishGroupMigration";
 
 import QRCode from "./pages/QRCode";
 import PromoCodeMaster from "./pages/PromoCodeMaster";
+import PromotionMaster from "./pages/PromotionMaster";
 import QR from "./pages/qr";
 import MemberMaster from "./pages/MemberMaster";
 import WaiterOrders from "./pages/WaiterOrders";
@@ -125,6 +126,7 @@ function Layout() {
           <Route path="/QRCode" element={<QRCode />} />
           <Route path="/DishOrderItemShare" element={<DishOrderItemShare />} />
           <Route path="/PromoCodeMaster" element={<PromoCodeMaster />} />
+          <Route path="/PromotionMaster" element={<PromotionMaster />} />
           <Route path="/qr" element={<QR />} />
         </Routes>
       </div>
