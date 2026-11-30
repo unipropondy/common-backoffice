@@ -30,6 +30,7 @@ function Dish() {
     IsShowinKiosk: false,
     IsActive: false,
     IsPublished: false,
+    IsCombo: false,
     iskitchenPrint: false,
     isDiscountAllowed: false,
     IsTaxAllowed: false,
@@ -201,6 +202,7 @@ function Dish() {
 
       formData.set("IsActive", dish.IsActive ? 1 : 0);
       formData.set("IsPublished", dish.IsPublished ? 1 : 0);
+      formData.set("IsCombo", dish.IsCombo ? 1 : 0);
       formData.set("IsSoldOut", dish.IsSoldOut ? 1 : 0);
       formData.set("iskitchenPrint", dish.iskitchenPrint ? 1 : 0);
       formData.set("isDiscountAllowed", dish.isDiscountAllowed ? 1 : 0);
@@ -798,6 +800,20 @@ function Dish() {
                   )}
                 </th>
 
+                <th onClick={() => setActiveFilter("IsCombo")}>
+                  Combo
+                  {activeFilter === "IsCombo" && (
+                    <input
+                      placeholder="yes / no"
+                      onClick={(e) => e.stopPropagation()}
+                      value={filters.IsCombo || ""}
+                      onChange={(e) =>
+                        setFilters({ ...filters, IsCombo: e.target.value })
+                      }
+                    />
+                  )}
+                </th>
+
 
 
                 {/* Kitchen */}
@@ -976,6 +992,17 @@ function Dish() {
                     <td onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
+                        checked={!!d.IsCombo}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          handleToggle(d, "IsCombo", e.target.checked);
+                        }}
+                      />
+                    </td>
+
+                    <td onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
                         checked={!!d.iskitchenPrint}
                         onChange={(e) => {
                           e.stopPropagation();
@@ -1131,6 +1158,7 @@ function Dish() {
                   <label><input type="checkbox" name="IsActive" checked={dish.IsActive} onChange={handleChange} /> Active</label>
                   <label><input type="checkbox" name="IsSoldOut" checked={dish.IsSoldOut} onChange={handleChange} /> Sold Out</label>
                   <label><input type="checkbox" name="IsPublished" checked={dish.IsPublished} onChange={handleChange} /> Hide in QR</label>
+                  <label><input type="checkbox" name="IsCombo" checked={dish.IsCombo} onChange={handleChange} /> Combo</label>
                   <label><input type="checkbox" name="iskitchenPrint" checked={dish.iskitchenPrint} onChange={handleChange} /> kitchen</label>
                   <label><input type="checkbox" name="isDiscountAllowed" checked={dish.isDiscountAllowed} onChange={handleChange} /> Discount Allowed</label>
                   <label><input type="checkbox" name="IsTaxAllowed" checked={dish.IsTaxAllowed} onChange={handleChange} /> Tax</label>

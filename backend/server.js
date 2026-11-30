@@ -1578,6 +1578,7 @@ app.get("/dish", async (req, res) => {
         D.IsShowinKiosk,
         D.IsActive,
         D.IsPublished,
+        D.IsCombo,
         D.IsSoldOut,
         D.iskitchenPrint,
         D.isDiscountAllowed,
@@ -1750,6 +1751,7 @@ const handleSaveDish = async (req, res) => {
         .input("IsActive", sql.Bit, Number(d.IsActive) === 1)
         .input("IsSoldOut", sql.Bit, Number(d.IsSoldOut) === 1)
         .input("IsPublished", sql.Bit, Number(d.IsPublished) === 1)
+        .input("IsCombo", sql.Bit, Number(d.IsCombo) === 1)
         .input("iskitchenPrint", sql.Bit, Number(d.iskitchenPrint) === 1)
         .input("KitchenType", sql.Int, Number(d.KitchenType) || 0)
         .input("SubkitchenType", sql.Int, Number(d.SubkitchenType) || 0)
@@ -1781,6 +1783,7 @@ const handleSaveDish = async (req, res) => {
             IsActive=@IsActive,
             IsSoldOut =@IsSoldOut,
             IsPublished=@IsPublished,
+            IsCombo=@IsCombo,
             iskitchenPrint=@iskitchenPrint,
             isDiscountAllowed=@isDiscountAllowed,
             IsTaxAllowed=@IsTaxAllowed,
@@ -1817,6 +1820,7 @@ const handleSaveDish = async (req, res) => {
         .input("IsActive", sql.Bit, Number(d.IsActive) === 1)
         .input("IsSoldOut", sql.Bit, Number(d.IsSoldOut) === 1)
         .input("IsPublished", sql.Bit, Number(d.IsPublished) === 1)
+        .input("IsCombo", sql.Bit, Number(d.IsCombo) === 1)
 
         .input("iskitchenPrint", sql.Bit, Number(d.iskitchenPrint) === 1)
         .input("KitchenType", sql.Int, Number(d.KitchenType) || 0)
@@ -1838,7 +1842,7 @@ const handleSaveDish = async (req, res) => {
           INSERT INTO DishMaster (
             DishId, DishCode, Name, ShortName, Description,
             DishGroupId, CurrentCost, SordCode, UnitCost, QuantityOnHand,
-            NameInOtherLanguage, IsActive,IsPublished, IsSoldOut,iskitchenPrint,
+            NameInOtherLanguage, IsActive,IsPublished, IsCombo, IsSoldOut,iskitchenPrint,
             isDiscountAllowed, IsTaxAllowed, IsStockDish,
             isFOC, isServiceCharge, isFavourite, isMultiPrice, isOpenitem,IsSplitDish, IsgroupDish,
             ImageId, KitchenType, SubkitchenType,CreatedBy,CreatedOn
@@ -1846,7 +1850,7 @@ const handleSaveDish = async (req, res) => {
           VALUES (
             @DishId, @DishCode, @Name, @ShortName, @Description,
             @DishGroupId, @CurrentCost, @SordCode, @UnitCost, @QuantityOnHand,
-            @NameInOtherLanguage, @IsActive,@IsPublished, @IsSoldOut, @iskitchenPrint,
+            @NameInOtherLanguage, @IsActive,@IsPublished, @IsCombo, @IsSoldOut, @iskitchenPrint,
             @isDiscountAllowed, @IsTaxAllowed, @IsStockDish,
             @isFOC, @isServiceCharge, @isFavourite, @isMultiPrice, @isOpenitem,@IsSplitDish, @IsgroupDish,
             @ImageId, @KitchenType, @SubkitchenType,@CreatedBy,@CreatedOn
