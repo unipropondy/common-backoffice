@@ -7,6 +7,7 @@ import { getLoggedInUserId } from "../utils/audit";
 
 
 function Dish() {
+  const [modifierSearch, setModifierSearch] = useState("");
 
   const emptyDish = {
     DishId: "",
@@ -1263,11 +1264,19 @@ function Dish() {
                     type="text"
                     placeholder="Search Modifier..."
                     className="dish-modifier-search"
+                    value={modifierSearch}
+                    onChange={(e) => setModifierSearch(e.target.value)}
                   />
 
                   {/* 🔹 LIST BELOW */}
                   <div className="dish-modifier-container">
-                    {dishmodifier.map((mod) => (
+                    {dishmodifier
+                      .filter((mod) =>
+                        (mod.ModifierName || mod.Name || "")
+                          .toLowerCase()
+                          .includes(modifierSearch.toLowerCase())
+                      )
+                      .map((mod) => (
                       <label key={mod.ModifierId} className="dish-modifier-item">
                         <input
                           type="checkbox"
