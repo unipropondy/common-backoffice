@@ -19,6 +19,7 @@ router.post("/", async (req, res) => {
       DeviceSN,
       DeviceSalt,
       active,
+      Kiosk_Active,
       entertainment,
       YeahPayEnabled,
       image,
@@ -34,6 +35,7 @@ router.post("/", async (req, res) => {
       .input("DeviceSN", sql.VarChar, DeviceSN)
       .input("DeviceSalt", sql.VarChar, DeviceSalt)
       .input("Active", sql.Bit, active ? 1 : 0)
+      .input("Kiosk_Active", sql.Bit, Kiosk_Active ? 1 : 0)
       .input("isEntertainment", sql.Bit, entertainment ? 1 : 0)
       .input("YeahPayEnabled", sql.Bit, YeahPayEnabled ? 1 : 0)
       .input("PaymodeImage", sql.NVarChar, image || "")
@@ -41,9 +43,9 @@ router.post("/", async (req, res) => {
       .input("CreateDate", sql.DateTime, new Date())
       .query(`
         INSERT INTO Paymode
-        (Position, PayMode, Description, DeviceSN, DeviceSalt, Active, isEntertainment, YeahPayEnabled, PaymodeImage, CreateUser, CreateDate)
+        (Position, PayMode, Description, DeviceSN, DeviceSalt, Active, Kiosk_Active, isEntertainment, YeahPayEnabled, PaymodeImage, CreateUser, CreateDate)
         VALUES
-        (@Position, @PayMode, @Description, @DeviceSN, @DeviceSalt, @Active, @isEntertainment, @YeahPayEnabled, @PaymodeImage, @CreateUser, @CreateDate)
+        (@Position, @PayMode, @Description, @DeviceSN, @DeviceSalt, @Active, @Kiosk_Active, @isEntertainment, @YeahPayEnabled, @PaymodeImage, @CreateUser, @CreateDate)
       `);
 
     res.send("Inserted Successfully");
@@ -64,6 +66,7 @@ router.put("/:id", async (req, res) => {
       DeviceSN,
       DeviceSalt,
       active,
+      Kiosk_Active,
       entertainment,
       YeahPayEnabled,
       image,
@@ -87,6 +90,7 @@ router.put("/:id", async (req, res) => {
       .input("DeviceSN", sql.VarChar, DeviceSN)
       .input("DeviceSalt", sql.VarChar, DeviceSalt)
       .input("Active", sql.Bit, active ? 1 : 0)
+      .input("Kiosk_Active", sql.Bit, Kiosk_Active ? 1 : 0)
       .input("isEntertainment", sql.Bit, entertainment ? 1 : 0)
       .input("YeahPayEnabled", sql.Bit, YeahPayEnabled ? 1 : 0)
       .input("PaymodeImage", sql.NVarChar, image || "")
@@ -101,6 +105,7 @@ router.put("/:id", async (req, res) => {
           DeviceSN = @DeviceSN,
           DeviceSalt = @DeviceSalt,
           Active = @Active,
+          Kiosk_Active = @Kiosk_Active,
           isEntertainment = @isEntertainment,
           YeahPayEnabled = @YeahPayEnabled,
           PaymodeImage = @PaymodeImage,

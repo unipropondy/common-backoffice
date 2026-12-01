@@ -17,6 +17,7 @@ function Paymode() {
     DeviceSN: "",
     DeviceSalt: "",
     active: true,
+    Kiosk_Active: false,
     entertainment: false,
     YeahPayEnabled: false,
     imagePreview: null
@@ -72,6 +73,7 @@ function Paymode() {
       DeviceSN: item.DeviceSN || "",
       DeviceSalt: item.DeviceSalt || "",
       active: item.Active === true || item.Active === 1,
+      Kiosk_Active: item.Kiosk_Active === true || item.Kiosk_Active === 1,
       entertainment: item.isEntertainment === true || item.isEntertainment === 1,
       YeahPayEnabled: item.YeahPayEnabled === true || item.YeahPayEnabled === 1,
       imagePreview: item.PaymodeImage || null
@@ -101,6 +103,7 @@ function Paymode() {
         DeviceSN: form.DeviceSN,
         DeviceSalt: form.DeviceSalt,
         active: form.active,
+        Kiosk_Active: form.Kiosk_Active,
         entertainment: form.entertainment,
         YeahPayEnabled: form.YeahPayEnabled,
         image: form.imagePreview,
@@ -153,6 +156,7 @@ function Paymode() {
                   DeviceSN: "",
                   DeviceSalt: "",
                   active: true,
+                  Kiosk_Active: false,
                   entertainment: false,
                   YeahPayEnabled: false,
                   imagePreview: null
@@ -169,14 +173,16 @@ function Paymode() {
                 <th>Position</th>
                 <th>Paymode</th>
                 <th>Description</th>
+                <th>Image</th>
                 <th>Active</th>
+                <th>Kiosk Active</th>
               </tr>
             </thead>
 
             <tbody>
               {data.length === 0 ? (
                 <tr>
-                  <td colSpan="4">No entries</td>
+                  <td colSpan="6">No entries</td>
                 </tr>
               ) : (
                 data.map((item, index) => (
@@ -184,7 +190,19 @@ function Paymode() {
                     <td>{item.Position}</td>
                     <td>{item.PayMode}</td>
                     <td>{item.Description}</td>
+                    <td>
+                      {item.PaymodeImage ? (
+                        <img
+                          src={item.PaymodeImage}
+                          alt={item.PayMode}
+                          style={{ width: "40px", height: "40px", objectFit: "contain" }}
+                        />
+                      ) : (
+                        "-"
+                      )}
+                    </td>
                     <td>{item.Active ? "Yes" : "No"}</td>
+                    <td>{item.Kiosk_Active ? "Yes" : "No"}</td>
                   </tr>
                 ))
               )}
@@ -269,8 +287,18 @@ function Paymode() {
                 <label>Active</label>
               </div>
 
+              <div className="payment-checkbox1">
+                <input
+                  type="checkbox"
+                  name="Kiosk_Active"
+                  checked={form.Kiosk_Active}
+                  onChange={handleChange}
+                />
+                <label>Kiosk Active</label>
+              </div>
+
               {/* IMAGE BOX */}
-              {/* <div className="payment-imageBox1">
+              <div className="payment-imageBox1">
                 {form.imagePreview ? (
                   <img
                     src={form.imagePreview}
@@ -282,22 +310,22 @@ function Paymode() {
                 ) : (
                   <span>preview</span>
                 )}
-              </div>*/}
+              </div>
 
               {/* FILE INPUT */}
-              {/* <input
+              <input
                 type="file"
                 id="scanInput"
                 accept="image/*"
                 style={{ display: "none" }}
                 onChange={handleImageChange}
               />
- 
+
               <label htmlFor="scanInput" className="payment-btn1 payment-scan1">
-                Scan
+                Upload Image
               </label>
  
-              <div className="payment-checkbox1">
+              {/* <div className="payment-checkbox1">
                 <input
                   type="checkbox"
                   name="entertainment"
@@ -305,7 +333,7 @@ function Paymode() {
                   onChange={handleChange}
                 />
                 <label>Entertainment</label>
-              </div>*/}
+              </div> */}
 
               <div className="payment-checkbox1">
                 <input
