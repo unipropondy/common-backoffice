@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import "./PromotionMaster.css";
 import { BASE_URL } from "../config/api";
@@ -17,7 +17,24 @@ function PromotionMaster() {
   const [loading, setLoading] = useState(false);
 
   const [imagePreview, setImagePreview] = useState("");
-  const [uploadingImage, setUploadingImage] = useState(false);
+  const [selectedImageFile, setSelectedImageFile] = useState(null);
+  const [clearImageFlag, setClearImageFlag] = useState(false);
+  const [promoImageCache, setPromoImageCache] = useState({});
+  const objectUrlRef = useRef(null);
+  const fetchedImageIdsRef = useRef(new Set());
+
+  const revokeCurrentObjectUrl = () => {
+    if (objectUrlRef.current) {
+      URL.revokeObjectURL(objectUrlRef.current);
+      objectUrlRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      revokeCurrentObjectUrl();
+    };
+  }, []);
 
   const initialForm = {
     PromotionName: "",
@@ -87,13 +104,16 @@ function PromotionMaster() {
   };
 
   const openNewModal = () => {
+    revokeCurrentObjectUrl();
     setForm(initialForm);
     setImagePreview("");
+    setSelectedImageFile(null);
+    setClearImageFlag(false);
     setEditingId(null);
     setShowModal(true);
   };
 
-  const handleEdit = (entry) => {
+  const handleEdit = async (entry) => {
     setForm({
       PromotionName: entry.PromotionName || "",
       PromotionType: entry.PromotionType || "Combo",
@@ -109,67 +129,62 @@ function PromotionMaster() {
       PromotionImageUrl: entry.PromotionImageUrl || "",
     });
 
+    revokeCurrentObjectUrl();
+    setSelectedImageFile(null);
+    setClearImageFlag(false);
+    setImagePreview("");
+    setEditingId(entry.PromotionId);
+    setShowModal(true);
+
+    if (entry.PromotionImageId) {
+      if (promoImageCache[entry.PromotionImageId]) {
+        setImagePreview(promoImageCache[entry.PromotionImageId]);
+        return;
+      }
+      try {
+        const imgRes = await axios.get(
+          `${activeApiUrl}/api/promotionmaster/image/${entry.PromotionId}`,
+          getAuthHeaders()
+        );
+        if (imgRes.data?.ImageData) {
+          setPromoImageCache((prev) => ({
+            ...prev,
+            [entry.PromotionImageId]: imgRes.data.ImageData
+          }));
+          setImagePreview(imgRes.data.ImageData);
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to fetch promotion image:", err);
+      }
+    }
+
     if (entry.PromotionImageUrl) {
       const fullImgUrl = entry.PromotionImageUrl.startsWith("http") || entry.PromotionImageUrl.startsWith("data:")
         ? entry.PromotionImageUrl
         : `${activeApiUrl}${entry.PromotionImageUrl}`;
       setImagePreview(fullImgUrl);
-    } else {
-      setImagePreview("");
     }
-
-    setEditingId(entry.PromotionId);
-    setShowModal(true);
   };
 
-  const handleImageFileChange = async (e) => {
+  const handleImageFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Show local preview immediately
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setImagePreview(event.target.result);
-    };
-    reader.readAsDataURL(file);
+    revokeCurrentObjectUrl();
+    const blobUrl = URL.createObjectURL(file);
+    objectUrlRef.current = blobUrl;
 
-    // Upload to backend
-    try {
-      setUploadingImage(true);
-      const formData = new FormData();
-      formData.append("image", file);
-
-      const res = await axios.post(`${activeApiUrl}/api/promotionmaster/upload-image`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          ...(localStorage.getItem("selected_db") ? { "X-Db-Name": localStorage.getItem("selected_db") } : {})
-        }
-      });
-
-      if (res.data?.imageUrl) {
-        setForm((prev) => ({
-          ...prev,
-          PromotionImageUrl: res.data.imageUrl
-        }));
-      }
-    } catch (uploadErr) {
-      console.error("Image upload failed:", uploadErr);
-      // Fallback: save base64 data url directly
-      const base64Reader = new FileReader();
-      base64Reader.onload = () => {
-        setForm((prev) => ({
-          ...prev,
-          PromotionImageUrl: base64Reader.result
-        }));
-      };
-      base64Reader.readAsDataURL(file);
-    } finally {
-      setUploadingImage(false);
-    }
+    setSelectedImageFile(file);
+    setClearImageFlag(false);
+    setImagePreview(blobUrl);
   };
 
   const handleRemoveImage = () => {
+    revokeCurrentObjectUrl();
+    setSelectedImageFile(null);
     setImagePreview("");
+    setClearImageFlag(true);
     setForm((prev) => ({
       ...prev,
       PromotionImageUrl: ""
@@ -230,26 +245,30 @@ function PromotionMaster() {
     try {
       setLoading(true);
 
-      const payload = {
-        PromotionName: form.PromotionName.trim(),
-        PromotionType: form.PromotionType.trim(),
-        Description: form.Description ? form.Description.trim() : null,
-        PromotionAmount: form.PromotionAmount !== "" ? parseFloat(form.PromotionAmount) : null,
-        MinPurchaseAmount: form.MinPurchaseAmount !== "" ? parseFloat(form.MinPurchaseAmount) : null,
-        DiscountValue: form.DiscountValue !== "" ? parseFloat(form.DiscountValue) : null,
-        StartDate: form.StartDate,
-        EndDate: form.EndDate,
-        StartTime: form.StartTime || null,
-        EndTime: form.EndTime || null,
-        Status: form.Status ? 1 : 0,
-        PromotionImageUrl: form.PromotionImageUrl ? form.PromotionImageUrl.trim() : null,
-      };
+      const formData = new FormData();
+      formData.append("PromotionName", form.PromotionName.trim());
+      formData.append("PromotionType", form.PromotionType.trim());
+      if (form.Description) formData.append("Description", form.Description.trim());
+      if (form.PromotionAmount !== "") formData.append("PromotionAmount", parseFloat(form.PromotionAmount));
+      if (form.MinPurchaseAmount !== "") formData.append("MinPurchaseAmount", parseFloat(form.MinPurchaseAmount));
+      if (form.DiscountValue !== "") formData.append("DiscountValue", parseFloat(form.DiscountValue));
+      formData.append("StartDate", form.StartDate);
+      formData.append("EndDate", form.EndDate);
+      if (form.StartTime) formData.append("StartTime", form.StartTime);
+      if (form.EndTime) formData.append("EndTime", form.EndTime);
+      formData.append("Status", form.Status ? 1 : 0);
+      if (form.PromotionImageUrl) formData.append("PromotionImageUrl", form.PromotionImageUrl.trim());
+      if (selectedImageFile) {
+        formData.append("image", selectedImageFile);
+      } else if (clearImageFlag) {
+        formData.append("clearImage", "true");
+      }
 
       if (editingId) {
-        await axios.put(`${activeApiUrl}/api/promotionmaster/${editingId}`, payload, getAuthHeaders());
+        await axios.put(`${activeApiUrl}/api/promotionmaster/${editingId}`, formData, getAuthHeaders());
         setSuccessMsg("Updated Successfully");
       } else {
-        await axios.post(`${activeApiUrl}/api/promotionmaster`, payload, getAuthHeaders());
+        await axios.post(`${activeApiUrl}/api/promotionmaster`, formData, getAuthHeaders());
         setSuccessMsg("Saved Successfully");
       }
 
@@ -257,6 +276,10 @@ function PromotionMaster() {
         setSuccessMsg("");
       }, 3000);
 
+      revokeCurrentObjectUrl();
+      setSelectedImageFile(null);
+      setClearImageFlag(false);
+      setImagePreview("");
       setShowModal(false);
       fetchPromotions();
     } catch (err) {
@@ -266,6 +289,32 @@ function PromotionMaster() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const missing = entries.filter(
+      (row) =>
+        row.PromotionImageId &&
+        !promoImageCache[row.PromotionImageId] &&
+        !fetchedImageIdsRef.current.has(row.PromotionImageId)
+    );
+    if (missing.length === 0) return;
+
+    missing.forEach((row) => {
+      const imageId = row.PromotionImageId;
+      fetchedImageIdsRef.current.add(imageId);
+      axios
+        .get(`${activeApiUrl}/api/promotionmaster/image/${row.PromotionId}`, getAuthHeaders())
+        .then((res) => {
+          if (res.data?.ImageData) {
+            setPromoImageCache((prev) => ({ ...prev, [imageId]: res.data.ImageData }));
+          }
+        })
+        .catch(() => {
+          // Remove from in-flight/fetched tracking so a later refresh can retry without an infinite loop
+          fetchedImageIdsRef.current.delete(imageId);
+        });
+    });
+  }, [entries, activeApiUrl, promoImageCache]);
 
   const filteredData = entries.filter((row) => {
     return Object.keys(filters).every((key) => {
@@ -448,11 +497,6 @@ function PromotionMaster() {
                         </label>
                       </div>
                     )}
-                    {uploadingImage && (
-                      <span style={{ fontSize: "11px", color: "#ff6a00", marginTop: "6px" }}>
-                        Uploading image...
-                      </span>
-                    )}
                   </div>
                 </div>
 
@@ -617,25 +661,31 @@ function PromotionMaster() {
                 <tr key={row.PromotionId}>
                   <td style={{ fontWeight: "600" }}>{row.PromotionId}</td>
                   <td style={{ textAlign: "center" }}>
-                    {row.PromotionImageUrl ? (
-                      <img
-                        src={
-                          row.PromotionImageUrl.startsWith("http") || row.PromotionImageUrl.startsWith("data:")
+                    {(() => {
+                      const cachedDbImg = row.PromotionImageId ? promoImageCache[row.PromotionImageId] : null;
+                      const fallbackUrl = row.PromotionImageUrl
+                        ? (row.PromotionImageUrl.startsWith("http") || row.PromotionImageUrl.startsWith("data:")
                             ? row.PromotionImageUrl
-                            : `${activeApiUrl}${row.PromotionImageUrl}`
-                        }
-                        alt="Promo"
-                        style={{
-                          width: "36px",
-                          height: "36px",
-                          objectFit: "cover",
-                          borderRadius: "6px",
-                          border: "1px solid #e2e8f0"
-                        }}
-                      />
-                    ) : (
-                      <span style={{ fontSize: "11px", color: "#bbb" }}>No img</span>
-                    )}
+                            : `${activeApiUrl}${row.PromotionImageUrl}`)
+                        : null;
+                      const imgSrc = cachedDbImg || fallbackUrl;
+
+                      return imgSrc ? (
+                        <img
+                          src={imgSrc}
+                          alt="Promo"
+                          style={{
+                            width: "36px",
+                            height: "36px",
+                            objectFit: "cover",
+                            borderRadius: "6px",
+                            border: "1px solid #e2e8f0"
+                          }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: "11px", color: "#bbb" }}>No img</span>
+                      );
+                    })()}
                   </td>
                   <td style={{ fontWeight: "600", color: "#1e1e1e" }}>{row.PromotionName}</td>
                   <td>
